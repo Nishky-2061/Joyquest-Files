@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}JOYQUEST — Play. Connect. Compete.{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="live-dot"></span> YOUR COMMUNITY, IN PLAY</span>
+    <h1>Play. Connect.<br><span>Compete.</span></h1>
+    <p>Your community sports platform for finding players, creating matches and booking sports facilities.</p>
+    <div class="hero-actions">
+      <a class="button" href="{{ url_for('register') }}">Get started <span aria-hidden="true">↗</span></a>
+      <a class="button button-light" href="{{ url_for('login') }}">Resident login</a>
+    </div>
+    <div class="hero-note"><span class="avatar-stack" aria-hidden="true"><i>🏸</i><i>⚽</i><i>🏀</i></span><span>Made for the people who live here.</span></div>
+  </div>
+  <div class="hero-art" aria-label="Sports community illustration">
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-ball ball-one">⚽</div><div class="art-ball ball-two">🏀</div><div class="art-ball ball-three">🎾</div>
+    <div class="art-center"><span class="art-spark">✳</span><strong>PLAY<br>TOGETHER</strong><small>JOYQUEST · EST. FOR COMMUNITY</small></div>
+    <div class="art-tag tag-top">01 / FIND YOUR TEAM</div><div class="art-tag tag-bottom">GOOD ENERGY ONLY ↗</div>
+  </div>
+</section>
+
+<section class="section-shell feature-section">
+  <div class="section-heading"><div><span class="eyebrow">MORE THAN A GAME</span><h2>Make your free time<br>count for something.</h2></div><p>Everything you need to turn a shared interest into a great game, right here in JoyQuest.</p></div>
+  <div class="feature-grid">
+    <article class="feature-card"><span class="feature-icon icon-coral">⌕</span><span class="card-index">01</span><h3>Find players</h3><p>Discover upcoming games and meet neighbors who love the same sport.</p><a href="{{ url_for('matches') if nav_resident_id else url_for('login') }}" class="text-link">Explore matches <span>↗</span></a></article>
+    <article class="feature-card"><span class="feature-icon icon-green">＋</span><span class="card-index">02</span><h3>Create matches</h3><p>Bring your idea for a game to life and let the community join in.</p><a href="{{ url_for('create_match') if nav_resident_id else url_for('login') }}" class="text-link">Start a game <span>↗</span></a></article>
+    <article class="feature-card"><span class="feature-icon icon-blue">▦</span><span class="card-index">03</span><h3>Book facilities</h3><p>Find the right court or turf and plan your next game with confidence.</p><a href="{{ url_for('bookings') if nav_resident_id else url_for('login') }}" class="text-link">View facilities <span>↗</span></a></article>
+    <article class="feature-card feature-card-dark"><span class="feature-icon icon-yellow">↗</span><span class="card-index">04</span><h3>Community analytics</h3><p>Help JoyQuest understand the sports, spaces and moments residents value.</p><span class="card-caption">POWER BI READY DATA</span></article>
+  </div>
+</section>
+
+<section class="sports-band">
+  <div class="sports-band-inner"><div><span class="eyebrow eyebrow-light">FIND YOUR GAME</span><h2>There’s a sport<br>for everyone.</h2><p>Pick up an old favorite or find a new one.</p></div>
+    <div class="sports-list">
+      {% if sports %}
+        {% for sport in sports %}<a class="sport-pill" href="{{ url_for('sports') }}"><span aria-hidden="true">{{ loop.cycle('🏏','⚽','🏸','🏀','🏐','🎾','🏓','🏊','🏃','♟️') }}</span>{{ sport.Sport }}</a>{% endfor %}
+      {% else %}<p class="muted-on-dark">{{ 'Sports will appear here once the JoyQuest database is connected.' if not db_online else 'No sports are listed in the database yet.' }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section-shell closing-cta"><div><span class="eyebrow">YOUR NEXT GAME IS CLOSER THAN YOU THINK</span><h2>See you out there.</h2></div><a class="button" href="{{ url_for('register') }}">Join your community <span>↗</span></a></section>
+{% endblock %}

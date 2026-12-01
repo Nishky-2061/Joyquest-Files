@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Match feedback — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell narrow-shell">
+  <a class="back-link" href="{{ url_for('my_matches') }}">← My matches</a>
+  <div class="page-heading"><span class="eyebrow">HELP THE COMMUNITY GROW</span><h1>How was your {{ match.Sport }} match?</h1><p>Match {{ match.Match_ID }} · {{ match.Match_Date|long_date }}</p></div>
+  <section class="panel feedback-panel">
+    {% if existing %}<div class="empty-state"><span>✳</span><h2>Feedback received</h2><p>You rated this match {{ existing.Rating }}/5 — {{ existing.Experience }}.</p></div>
+    {% elif match.Match_Status|lower != 'completed' %}<div class="empty-state"><span>◷</span><h2>Feedback opens after the game.</h2><p>Once the match is marked completed, come back and share your experience.</p></div>
+    {% else %}<form method="post" action="{{ url_for('feedback', match_id=match.Match_ID) }}" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <fieldset class="rating-field"><legend>How would you rate it?</legend><div class="rating-options">{% for rating in range(1,6) %}<label><input type="radio" name="rating" value="{{ rating }}" required><span>{{ rating }}</span></label>{% endfor %}</div><div class="range-ends"><span>Needs work</span><span>Excellent</span></div></fieldset>
+      <label for="experience">Overall experience</label><select name="experience" id="experience" required><option value="">Choose one</option>{% for value in ['Excellent','Good','Average','Poor'] %}<option value="{{ value }}">{{ value }}</option>{% endfor %}</select>
+      <button class="button button-full" type="submit">Send feedback <span>↗</span></button>
+    </form>{% endif %}
+  </section>
+</section>
+{% endblock %}

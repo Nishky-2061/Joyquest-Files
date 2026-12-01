@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell error-shell"><div class="error-mark">✳</div><span class="eyebrow">JOYQUEST</span><h1>{{ title or 'Something went wrong' }}</h1><p>We couldn’t complete that request. Please try again in a moment.</p><a class="button" href="{{ url_for('home') }}">Back to home ↗</a></section>
+{% endblock %}

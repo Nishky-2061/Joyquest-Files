@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My matches — JOYQUEST{% endblock %}
+{% block content %}
+{% macro match_section(title, eyebrow, rows, feedback_links=false) %}
+<section class="panel match-section"><div class="panel-heading"><div><span class="eyebrow">{{ eyebrow }}</span><h2>{{ title }} <span class="count-chip">{{ rows|length }}</span></h2></div></div>
+  {% if rows %}<div class="my-match-list">{% for match in rows %}<article class="my-match-row"><span class="my-match-date"><strong>{{ match.Match_Date.strftime('%d') }}</strong><small>{{ match.Match_Date.strftime('%b') }}</small></span><div class="my-match-copy"><h3>{{ match.Sport }} <span class="status-badge status-{{ match.Match_Status|status_class }}">{{ match.Match_Status }}</span></h3><p>{{ match.Start_Time|clock }} · {{ match.Facility or 'Facility not set' }} · {{ match.Tower_ID or 'JoyQuest' }}</p><small>{{ 'Created by you' if match.Organizer_ID == nav_resident_id else 'Hosted by ' ~ (match.Organizer_Name or 'JoyQuest resident') }}</small></div><div class="my-match-actions"><a class="text-link" href="{{ url_for('match_details', match_id=match.Match_ID) }}">Details ↗</a>{% if feedback_links and match.Match_Status|lower == 'completed' %}<a class="text-link" href="{{ url_for('feedback', match_id=match.Match_ID) }}">Feedback ↗</a>{% endif %}</div></article>{% endfor %}</div>{% else %}<p class="muted empty-inline">No matches in this section yet.</p>{% endif %}
+</section>
+{% endmacro %}
+<section class="page-shell narrow-shell">
+  <div class="page-heading page-heading-row"><div><span class="eyebrow">YOUR GAME PLAN</span><h1>My matches</h1><p>Created matches and games you’ve joined, all in one place.</p></div><a class="button" href="{{ url_for('create_match') }}">Create a match ↗</a></div>
+  {{ match_section('Upcoming matches', 'ON THE CALENDAR', upcoming) }}
+  <div class="two-panels">{{ match_section('Created matches', 'YOUR MATCHES', created) }}{{ match_section('Joined matches', 'YOU’RE IN', joined) }}</div>
+  {{ match_section('Completed matches', 'THAT’S A WRAP', completed, true) }}
+  {{ match_section('Cancelled matches', 'CANCELLED', cancelled) }}
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Facility bookings — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <div class="page-heading page-heading-row"><div><span class="eyebrow">SAVE YOUR SPOT</span><h1>Facilities & bookings</h1><p>Choose a space, plan a time and keep your next game moving.</p></div></div>
+  <div class="facility-grid">{% for facility in facilities %}<article class="facility-card"><span class="facility-icon">▦</span><span class="eyebrow">{{ facility.Facility_Type }}</span><h2>{{ facility.Facility_Name }}</h2><p>Capacity {{ facility.Capacity or '—' }}</p></article>{% else %}<div class="empty-state"><p>No facilities are listed in the JoyQuest database.</p></div>{% endfor %}</div>
+  <section class="panel availability-panel" id="facility-availability" data-endpoint="{{ url_for('facility_availability_api') }}" aria-labelledby="availability-title">
+    <div class="panel-heading"><div><span class="eyebrow">LIVE SCHEDULE</span><h2 id="availability-title">Facility availability</h2><p class="availability-intro">Choose a sport, date, start time and duration to see every facility’s status.</p></div></div>
+    <div class="availability-feedback" id="availability-feedback" role="status" aria-live="polite">Availability will appear when all booking details are entered.</div>
+    <div class="availability-list" id="availability-list" aria-live="polite"></div>
+  </section>
+  <div class="booking-columns"><section class="panel"><div class="panel-heading"><div><span class="eyebrow">PLAN A SESSION</span><h2>Book a facility</h2></div></div>
+    <form method="post" action="{{ url_for('bookings') }}" class="form-stack booking-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Sport<select id="booking-sport" name="sport" required><option value="">Choose a sport</option>{% for sport in sports %}<option value="{{ sport }}">{{ sport }}</option>{% endfor %}</select></label>
+      <label>Facility<select id="booking-facility" name="facility" required><option value="">Choose a facility</option>{% for facility in facilities %}<option value="{{ facility.Facility_Name }}">{{ facility.Facility_Name }}</option>{% endfor %}</select></label>
+      <label>Date<input id="booking-date" type="date" name="booking_date" required></label>
+      <div class="form-grid-inline"><label>Start time<input id="booking-start-time" type="time" name="start_time" required></label><label>Duration (hours)<input id="booking-duration" type="number" name="duration" min="0.25" max="12" step="0.25" value="1.00" required></label></div>
+      <div class="form-note"><span>✳</span><p>JoyQuest checks the facility schedule and prevents overlapping reservations.</p></div>
+      <button class="button button-full" type="submit">Confirm booking <span>↗</span></button>
+    </form>
+  </section>
+  <section class="panel booking-history"><div class="panel-heading"><div><span class="eyebrow">YOUR JOYQUEST</span><h2>My bookings</h2></div></div>
+    {% if bookings %}<div class="booking-list">{% for booking in bookings %}<article class="booking-card"><div class="booking-card-head"><span class="sport-tag">{{ booking.Sport }}</span><span class="status-badge status-{{ booking.Booking_Status|status_class }}">{{ booking.Booking_Status }}</span></div><h3>{{ booking.Facility }}</h3><p>{{ booking.Booking_Date|long_date }} · {{ booking.Start_Time|clock }}</p><div class="booking-card-meta"><span>{{ booking.Duration_Hours }} hours</span><strong>{{ booking.Total_Amount|inr }}</strong></div><small>Booking {{ booking.Booking_ID }}{% if booking.Match_ID %} · Match {{ booking.Match_ID }}{% endif %}</small></article>{% endfor %}</div>{% else %}<div class="empty-state compact"><span>▦</span><h3>Nothing booked yet.</h3><p>Your facility reservations will appear here.</p></div>{% endif %}
+  </section></div>
+  <p class="rate-note">Facility pricing is not present in the existing Facilities schema, so new bookings record ₹0.00 until a rate source is configured.</p>
+</section>
+{% endblock %}

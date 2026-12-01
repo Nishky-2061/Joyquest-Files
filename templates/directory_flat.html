@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Flat {{ flat.Flat_No }} residents — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell directory-shell">
+  <nav class="directory-breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('society_directory') }}">Society Directory</a>
+    <span aria-hidden="true">›</span>
+    <a href="{{ url_for('directory_tower', tower_id=tower.Tower_ID) }}">{{ tower.Tower_Name }}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Flat {{ flat.Flat_No }}</span>
+  </nav>
+  <a class="button button-small button-outline directory-back" href="{{ url_for('directory_tower', tower_id=tower.Tower_ID) }}">← Back to Flats</a>
+  <div class="page-heading">
+    <span class="eyebrow">{{ tower.Society }} · {{ tower.Tower_Name }}</span>
+    <h1>Flat {{ flat.Flat_No }}</h1>
+    <p>Residents and the sports they enjoy.</p>
+  </div>
+
+  {% if residents %}
+    <div class="directory-resident-grid">
+      {% for resident in residents %}
+        <article class="directory-resident-card">
+          <div class="directory-resident-heading">
+            <span class="profile-avatar" aria-hidden="true">{{ (resident.Resident_Name or 'R')[:1]|upper }}</span>
+            <div><h2>{{ resident.Resident_Name }}</h2><p>Resident ID: {{ resident.Resident_ID }}</p></div>
+          </div>
+          <p class="directory-resident-location">{{ tower.Tower_Name }} <span aria-hidden="true">·</span> Flat {{ flat.Flat_No }}</p>
+          <div class="directory-resident-sports"><span class="eyebrow">SPORTS INTERESTS</span>
+            {% if resident.Sports %}<p>{{ resident.Sports }}</p>{% else %}<p class="directory-no-sports">No sports interests listed.</p>{% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel empty-state directory-no-residents"><span>⌂</span><h2>No residents registered in this flat.</h2><p>Resident details will appear here when they are present in the JoyQuest database.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

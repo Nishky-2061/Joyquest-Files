@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Resident profile — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell narrow-shell">
+  <div class="page-heading"><span class="eyebrow">YOUR JOYQUEST</span><h1>Resident profile</h1><p>Your resident information is read directly from the JoyQuest database.</p></div>
+  <div class="profile-detail-card"><div class="profile-cover"><span class="profile-avatar profile-avatar-large">{{ (resident.Resident_Name or 'J')[:1]|upper }}</span><div><span class="eyebrow eyebrow-light">RESIDENT</span><h2>{{ resident.Resident_Name }}</h2><p>{{ resident.Resident_ID }}</p></div></div>
+    <dl class="detail-grid"><div><dt>Tower</dt><dd>{{ resident.Tower_ID or '—' }}</dd></div><div><dt>Flat</dt><dd>{{ resident.Flat_No or '—' }}</dd></div><div><dt>Age</dt><dd>{{ resident.Age or '—' }}</dd></div><div><dt>Gender</dt><dd>{{ resident.Gender or '—' }}</dd></div><div><dt>Society</dt><dd>{{ resident.Society or '—' }}</dd></div><div><dt>Registration date</dt><dd>{{ resident.Registration_Date|long_date if resident.Registration_Date else '—' }}</dd></div></dl>
+  </div>
+  <section class="panel profile-interests"><div class="panel-heading"><div><span class="eyebrow">YOUR LINEUP</span><h2>Sports interests</h2></div><a class="text-link" href="{{ url_for('sports') }}">Update interests ↗</a></div>
+    {% if interests %}<div class="interest-table-wrap"><table><thead><tr><th>Sport</th><th>Skill level</th><th>Interest level</th></tr></thead><tbody>{% for item in interests %}<tr><td>{{ item.Sport }}</td><td>{{ item.Skill_Level }}</td><td>{{ item.Interest_Level }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Your sports interests haven’t been added yet.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

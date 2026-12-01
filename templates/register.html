@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create your account — JOYQUEST{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside"><span class="eyebrow eyebrow-light">WELCOME TO THE LINEUP</span><h1>Good games<br>start here.</h1><p>Create your resident account and find your place in the JoyQuest sports community.</p><div class="auth-stat"><strong>10</strong><span>sports to explore<br>with your neighbors</span></div></div>
+  <div class="auth-card"><span class="eyebrow">RESIDENT ACCESS</span><h2>Create an account</h2><p class="form-intro">Use the Resident ID from your JoyQuest profile.</p>
+    <form method="post" action="{{ url_for('register') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="resident_id">Resident ID</label>
+      <input id="resident_id" name="resident_id" type="text" maxlength="10" value="{{ resident_id }}" placeholder="e.g. R0387" autocomplete="username" required>
+      <p id="resident-check" class="field-hint" aria-live="polite">Your ID is checked against the JoyQuest resident list.</p>
+      <label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+      <button class="button button-full" type="submit">Create account <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Notifications — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell narrow-shell">
+  <div class="page-heading"><span class="eyebrow">WHAT’S HAPPENING</span><h1>Notifications</h1><p>Sports updates and match invitations from your community.</p></div>
+  <section class="panel notification-panel"><div class="panel-heading"><div><span class="eyebrow">NEW UPDATES</span><h2>Unread <span class="count-chip">{{ unread|length }}</span></h2></div></div>
+    {% if unread %}<div class="notification-list">{% for note in unread %}<article class="notification-card notification-unread"><span class="notification-icon">✳</span><div class="notification-copy"><h3>{{ note.Title }}</h3><p>{{ note.Message }}</p><small>{{ note.Created_At|long_date }}{% if note.Created_At.strftime is defined %} · {{ note.Created_At.strftime('%I:%M %p').lstrip('0') }}{% endif %}</small><div class="notification-actions"><a class="text-link" href="{{ url_for('match_details', match_id=note.Match_ID) }}">View match ↗</a><form method="post" action="{{ url_for('mark_notification_read', notification_id=note.Notification_ID) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button button-small button-outline">Mark read</button></form></div></div></article>{% endfor %}</div>{% else %}<div class="empty-state compact"><span>♧</span><h3>All caught up.</h3><p>New match invitations will show up here.</p></div>{% endif %}
+  </section>
+  <section class="panel notification-panel read-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR ACTIVITY</span><h2>Read</h2></div></div>
+    {% if read %}<div class="notification-list">{% for note in read %}<article class="notification-card"><span class="notification-icon notification-icon-muted">✓</span><div class="notification-copy"><h3>{{ note.Title }}</h3><p>{{ note.Message }}</p><small>{{ note.Created_At|long_date }}</small><a class="text-link" href="{{ url_for('match_details', match_id=note.Match_ID) }}">View match ↗</a></div></article>{% endfor %}</div>{% else %}<p class="muted">Read notifications will appear here.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

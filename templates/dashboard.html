@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell dashboard-shell">
+  <div class="dashboard-welcome"><div><span class="eyebrow">YOUR JOYQUEST</span><h1>Welcome, {{ resident.Resident_Name }}<span class="welcome-period">.</span></h1><p>Ready to make today a little more active?</p></div><a class="button" href="{{ url_for('create_match') }}">Create a match <span>↗</span></a></div>
+  <div class="profile-strip"><span class="profile-avatar">{{ (resident.Resident_Name or 'J')[:1]|upper }}</span><div><strong>{{ resident.Resident_Name }}</strong><span>{{ resident.Resident_ID }} · {{ resident.Tower_ID }} · Flat {{ resident.Flat_No }}</span></div><a class="text-link" href="{{ url_for('profile') }}">View profile ↗</a></div>
+  <div class="stat-grid">
+    <article class="stat-card"><span class="stat-icon coral">◎</span><span class="stat-label">MY SPORTS</span><strong>{{ stats.my_sports }}</strong><small>Interests saved</small></article>
+    <article class="stat-card"><span class="stat-icon green">◷</span><span class="stat-label">UPCOMING MATCHES</span><strong>{{ stats.upcoming_matches }}</strong><small>Created or joined</small></article>
+    <article class="stat-card"><span class="stat-icon blue">↗</span><span class="stat-label">MATCHES JOINED</span><strong>{{ stats.joined_matches }}</strong><small>Confirmed responses</small></article>
+    <article class="stat-card"><span class="stat-icon yellow">▦</span><span class="stat-label">FACILITY BOOKINGS</span><strong>{{ stats.bookings }}</strong><small>Made by you</small></article>
+  </div>
+  <div class="dashboard-columns">
+    <section class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR LINEUP</span><h2>Sports interests</h2></div><a class="text-link" href="{{ url_for('sports') }}">Edit interests ↗</a></div>
+      {% if interests %}<div class="interest-chips">{% for item in interests %}<span class="interest-chip"><strong>{{ item.Sport }}</strong><small>{{ item.Skill_Level }} · {{ item.Interest_Level }} interest</small></span>{% endfor %}</div>{% else %}<div class="empty-state compact"><span>◎</span><h3>Your next interest starts here.</h3><p>Add the sports you enjoy to find the right games and players.</p><a class="text-link" href="{{ url_for('sports') }}">Choose your sports ↗</a></div>{% endif %}
+    </section>
+    <section class="panel quick-panel"><div class="panel-heading"><div><span class="eyebrow">MAKE A MOVE</span><h2>Quick actions</h2></div></div>
+      <div class="quick-links"><a href="{{ url_for('matches') }}"><span class="quick-icon">⌕</span><span><strong>Find a match</strong><small>See what’s coming up</small></span><b>↗</b></a><a href="{{ url_for('create_match') }}"><span class="quick-icon">＋</span><span><strong>Create a match</strong><small>Bring players together</small></span><b>↗</b></a><a href="{{ url_for('bookings') }}"><span class="quick-icon">▦</span><span><strong>Book a facility</strong><small>Find a place to play</small></span><b>↗</b></a><a href="{{ url_for('my_matches') }}"><span class="quick-icon">◷</span><span><strong>My matches</strong><small>Keep up with your games</small></span><b>↗</b></a><a href="{{ url_for('notifications') }}"><span class="quick-icon">♧</span><span><strong>Notifications</strong><small>See sports updates</small></span><b>↗</b></a></div>
+    </section>
+  </div>
+</section>
+{% endblock %}

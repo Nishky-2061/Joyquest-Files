@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Society Directory — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell directory-shell">
+  <div class="page-heading">
+    <span class="eyebrow">YOUR COMMUNITY</span>
+    <h1>Society Directory</h1>
+    <p>Choose a tower to browse its flats and meet the residents who live there.</p>
+  </div>
+
+  {% if towers %}
+    <div class="directory-tower-grid">
+      {% for tower in towers %}
+        <a class="directory-tower-card" href="{{ url_for('directory_tower', tower_id=tower.Tower_ID) }}">
+          <span class="directory-card-icon" aria-hidden="true">⌂</span>
+          <span class="eyebrow">{{ tower.Society }}</span>
+          <h2>{{ tower.Tower_Name }}</h2>
+          <p><strong>{{ tower.Flat_Count }}</strong> flats</p>
+          <span class="directory-card-link">View tower <span aria-hidden="true">→</span></span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel empty-state"><span>⌂</span><h2>No towers found.</h2><p>The Society Directory will show towers listed in JoyQuest.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

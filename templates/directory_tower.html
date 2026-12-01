@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ tower.Tower_Name }} flats — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell directory-shell">
+  <nav class="directory-breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('society_directory') }}">Society Directory</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ tower.Tower_Name }}</span>
+  </nav>
+  <a class="button button-small button-outline directory-back" href="{{ url_for('society_directory') }}">← Back to Towers</a>
+  <div class="page-heading">
+    <span class="eyebrow">{{ tower.Society }}</span>
+    <h1>{{ tower.Tower_Name }}</h1>
+    <p>Select a flat to see its registered residents and sports interests.</p>
+  </div>
+
+  {% if flats %}
+    <div class="directory-flat-grid">
+      {% for flat in flats %}
+        <a class="directory-flat-card" href="{{ url_for('directory_flat', tower_id=tower.Tower_ID, flat_id=flat.Flat_ID) }}">
+          <span>Flat</span>
+          <strong>{{ flat.Flat_No }}</strong>
+          <span class="directory-flat-arrow" aria-hidden="true">→</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel empty-state"><span>⌂</span><h2>No flats found.</h2><p>This tower has no flats listed in JoyQuest.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ match.Sport }} match — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell narrow-shell">
+  <a class="back-link" href="{{ url_for('matches') }}">← All matches</a>
+  <div class="match-detail-hero"><div class="match-detail-top"><span class="sport-tag">{{ match.Sport }}</span><span class="status-badge status-{{ match.Match_Status|status_class }}">{{ match.Match_Status or 'Open' }}</span></div><span class="eyebrow eyebrow-light">MATCH {{ match.Match_ID }}</span><h1>{{ match.Sport }}<br><span>community game</span></h1><p>Hosted by {{ match.Organizer_Name or 'JoyQuest resident' }} · {{ match.Tower_ID or 'JoyQuest' }}</p></div>
+  <div class="detail-grid match-facts"><div><dt>Date</dt><dd>{{ match.Match_Date|long_date }}</dd></div><div><dt>Start time</dt><dd>{{ match.Start_Time|clock }}</dd></div><div><dt>Duration</dt><dd>{{ match.Duration_Hours }} hours</dd></div><div><dt>Facility</dt><dd>{{ match.Facility or '—' }}</dd></div><div><dt>Players joined</dt><dd>{{ players_joined }} / {{ match.Players_Required }}</dd></div><div><dt>Entry fee</dt><dd>{{ match.Entry_Fee|inr }}</dd></div></div>
+  {% if match.Match_Status|lower in ['cancelled', 'canceled'] %}
+    <div class="cancellation-banner"><span class="cancel-icon">!</span><div><strong>This match was cancelled.</strong><p>The facility reservation has been released. This match remains in the JoyQuest history.</p></div></div>
+  {% elif g.current_resident.Resident_ID == match.Organizer_ID %}
+    <div class="form-note"><span>✳</span><p>You created this match. Residents interested in {{ match.Sport }} have been notified.</p></div>
+    <div class="match-owner-actions">
+      {% if can_complete %}<form method="post" action="{{ url_for('complete_match', match_id=match.Match_ID) }}" class="complete-match-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-small" type="submit">Mark match completed</button></form>{% endif %}
+      {% if can_cancel %}<form method="post" action="{{ url_for('cancel_match', match_id=match.Match_ID) }}" data-confirm="Cancel this match? Its facility booking will be released, and residents will be notified. The match will remain in the records."><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-small button-danger" type="submit">Cancel match</button></form>{% endif %}
+    </div>
+  {% elif match.Match_Status|lower == 'completed' %}
+    <div class="form-note"><span>✓</span><p>This match is completed. You can leave feedback from My Matches.</p></div>
+  {% else %}
+    <section class="panel response-panel"><div><span class="eyebrow">COUNT ME IN?</span><h2>Your response</h2><p>Change your response any time before the match closes.</p></div><div class="response-buttons">{% for value in ['YES','MAYBE','NO'] %}<form method="post" action="{{ url_for('respond_to_match', match_id=match.Match_ID) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="response" value="{{ value }}"><button type="submit" class="response-button response-{{ value|lower }} {% if own_response and own_response.Response|upper == value %}response-selected{% endif %}">{{ value }}{% if own_response and own_response.Response|upper == value %}<span aria-label="current response"> ✓</span>{% endif %}</button></form>{% endfor %}</div></section>
+  {% endif %}
+  <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THE LINEUP</span><h2>Player responses <span class="count-chip">{{ responses|length }}</span></h2></div></div>
+    {% if responses %}<div class="response-list">{% for player in responses %}<div class="response-row"><span class="profile-avatar response-avatar">{{ (player.Resident_Name or player.Resident_ID)[:1]|upper }}</span><span class="response-person"><strong>{{ player.Resident_Name or player.Resident_ID }}</strong><small>{{ player.Skill_Level or 'Skill not listed' }}</small></span><span class="response-status response-{{ player.Response|lower }}">{{ player.Response }}</span></div>{% endfor %}</div>{% else %}<div class="empty-state compact"><p>No responses yet. Be the first to join.</p></div>{% endif %}
+  </section>
+</section>
+{% endblock %}

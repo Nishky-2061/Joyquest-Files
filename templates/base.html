@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e2035">
+  <title>{% block title %}JOYQUEST — Sports Community{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="JoyQuest home">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span>JOYQUEST<span class="brand-sub">SPORTS COMMUNITY</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('sports') }}">Sports</a>
+        <a href="{{ url_for('analytics_dashboard') }}">Sports Analytics</a>
+        {% if nav_resident_id %}
+          <a href="{{ url_for('society_directory') }}">Society Directory</a>
+          <a href="{{ url_for('matches') }}">Find a match</a>
+          <a href="{{ url_for('bookings') }}">Facilities</a>
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <span class="nav-resident">{{ nav_resident_name or nav_resident_id }}</span>
+          <form action="{{ url_for('logout') }}" method="post" class="nav-logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button button-small button-outline" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a class="button button-small" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="flash-wrap" aria-live="polite">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="status">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss">×</button></div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="brand brand-footer" href="{{ url_for('home') }}"><span class="brand-mark">J</span><span>JOYQUEST<span class="brand-sub">SPORTS COMMUNITY</span></span></a>
+      <p>Good games start with good neighbors.</p>
+      <span>JoyQuest Residents · {{ current_year if current_year is defined else 'Community sports' }}</span>
+    </div>
+  </footer>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

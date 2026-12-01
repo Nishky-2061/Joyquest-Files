@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Sports Analytics — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell analytics-shell" id="analytics-dashboard"
+         data-api-url="{{ url_for('analytics_data') }}"
+         data-upcoming-url="{{ url_for('analytics_upcoming_matches') }}"
+         data-sports-url="{{ url_for('sports') }}"
+         data-matches-url="{{ url_for('matches') }}"
+         data-create-url="{{ url_for('create_match') }}"
+         data-bookings-url="{{ url_for('bookings') }}"
+         data-my-matches-url="{{ url_for('my_matches') }}">
+  <div class="page-heading analytics-heading">
+    <span class="eyebrow">COMMUNITY SPORTS, MADE CLEAR</span>
+    <h1>Sports Analytics</h1>
+    <p>Explore what the JoyQuest community records, find a sport that fits, and turn useful insights into your next game.</p>
+    <p class="analytics-privacy-note"><span aria-hidden="true">◈</span> Public view · Aggregated information only · No resident names or contact details</p>
+  </div>
+
+  <div class="analytics-load-state" id="analytics-load-state" role="status" aria-live="polite">
+    <span class="analytics-spinner" aria-hidden="true"></span>
+    <span id="analytics-load-message">Loading live community data…</span>
+    <button class="button button-small button-light" id="analytics-retry" type="button" hidden>Try again</button>
+  </div>
+
+  <nav class="analytics-tabs" aria-label="Analytics sections" role="tablist">
+    <button type="button" role="tab" id="tab-overview" aria-controls="section-overview" aria-selected="true" data-analytics-tab="overview">Overview</button>
+    <button type="button" role="tab" id="tab-sports" aria-controls="section-sports" aria-selected="false" data-analytics-tab="sports">Sports</button>
+    <button type="button" role="tab" id="tab-residents" aria-controls="section-residents" aria-selected="false" data-analytics-tab="residents">Residents</button>
+    <button type="button" role="tab" id="tab-matches" aria-controls="section-matches" aria-selected="false" data-analytics-tab="matches">Matches</button>
+    <button type="button" role="tab" id="tab-facilities" aria-controls="section-facilities" aria-selected="false" data-analytics-tab="facilities">Facilities</button>
+    <button type="button" role="tab" id="tab-bookings" aria-controls="section-bookings" aria-selected="false" data-analytics-tab="bookings">Booking insights</button>
+    <button type="button" role="tab" id="tab-feedback" aria-controls="section-feedback" aria-selected="false" data-analytics-tab="feedback">Feedback</button>
+  </nav>
+
+  {% macro chart_card(key, title, what, why, next_step, action_url, action_text, chart_type='bar') %}
+  <article class="analytics-card" data-chart-card="{{ key }}">
+    <div class="analytics-card-heading">
+      <div><span class="eyebrow">COMMUNITY SNAPSHOT</span><h3>{{ title }}</h3></div>
+      <span class="analytics-chart-mark" aria-hidden="true">↗</span>
+    </div>
+    <div class="analytics-chart-wrap" data-chart-type="{{ chart_type }}">
+      <p class="analytics-chart-loading">Waiting for live data…</p>
+      <canvas id="chart-{{ key }}" role="img" aria-label="{{ title }}"></canvas>
+    </div>
+    <div class="analytics-copy-block"><strong>What does this show?</strong><p>{{ what }}</p></div>
+    <div class="analytics-copy-block"><strong>Why does it matter?</strong><p>{{ why }}</p></div>
+    <p class="analytics-insight" data-chart-insight="{{ key }}"><strong>Key insight</strong><span>Loading a data-driven insight…</span></p>
+    <div class="analytics-card-next"><p><strong>What can I do next?</strong> {{ next_step }}</p><a class="button button-small button-light" href="{{ action_url }}" {% if key in ['matches_by_sport', 'interests_by_sport'] %}data-selected-sport-action="true"{% endif %}>{{ action_text }} <span aria-hidden="true">↗</span></a></div>
+  </article>
+  {% endmacro %}
+
+  <section class="analytics-tab-panel" id="section-overview" role="tabpanel" aria-labelledby="tab-overview" data-analytics-panel="overview">
+    <div class="analytics-section-heading"><span class="eyebrow">01 / JOYQUEST OVERVIEW</span><h2>Your community, at a glance</h2><p>Each total counts distinct records from its existing JoyQuest table. Match and booking totals include historical and cancelled records; see the other sections for current activity.</p></div>
+    <div class="analytics-kpi-grid">
+      {% set kpis = [
+        ('Residents', 'residents', 'Distinct resident profiles recorded in Residents.', 'A larger resident community creates more chances to find people to play with.', 'Explore a sport or find a game with other residents.', 'Explore sports', url_for('sports')),
+        ('Towers', 'towers', 'Distinct tower records in Towers.', 'Tower coverage helps show where community match opportunities are forming.', 'Find games that are scheduled in your community.', 'Find a match', url_for('matches')),
+        ('Flats', 'flats', 'Distinct flat records in Flats.', 'Flat records describe the size of the housing directory, not how many residents play sports.', 'Browse activities open to residents across JoyQuest.', 'Browse sports', url_for('sports')),
+        ('Sports', 'sports', 'Distinct sports listed in Sports.', 'The sport catalogue shows which activities residents can record interest in.', 'Choose a sport and record your interest.', 'Explore sports', url_for('sports')),
+        ('Matches', 'matches', 'All distinct match records, including past, completed, full, and cancelled matches.', 'Historical matches help describe community activity; only future eligible matches can be joined.', 'Browse future matches that can still receive responses.', 'View upcoming matches', url_for('matches')),
+        ('Bookings', 'bookings', 'All distinct booking records, including cancelled bookings.', 'Booking history shows facility demand; it does not prove attendance or availability now.', 'Check a real date and time before booking a facility.', 'Browse facilities', url_for('bookings')),
+        ('Feedback records', 'feedback', 'Distinct feedback rows currently stored.', 'Ratings reflect submitted feedback and may not represent every player or match.', 'Open your completed matches to see if feedback is available.', 'View your matches', url_for('my_matches'))
+      ] %}
+      {% for label, key, what, why, next_step, action_text, action_url in kpis %}
+      <article class="analytics-kpi-card" data-kpi-card="{{ key }}">
+        <span class="analytics-kpi-icon" aria-hidden="true">{{ loop.cycle('◎','⌂','▦','◉','↗','▤','☆') }}</span>
+        <h3>{{ label }}</h3>
+        <strong class="analytics-kpi-value" data-kpi-value="{{ key }}">—</strong>
+        <div class="analytics-copy-block"><strong>What does this count?</strong><p>{{ what }}</p></div>
+        <div class="analytics-copy-block"><strong>Why does it matter?</strong><p>{{ why }}</p></div>
+        <p class="analytics-insight" data-kpi-insight="{{ key }}"><strong>Key insight</strong><span>Loading a data-driven insight…</span></p>
+        <div class="analytics-kpi-next"><p><strong>What can I do next?</strong> {{ next_step }}</p><a class="text-link" href="{{ action_url }}">{{ action_text }} <span aria-hidden="true">↗</span></a></div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="analytics-tab-panel" id="section-sports" role="tabpanel" aria-labelledby="tab-sports" data-analytics-panel="sports" hidden>
+    <div class="analytics-section-heading"><span class="eyebrow">02 / SPORTS ANALYTICS</span><h2>Discover what residents want to play</h2><p>Recorded interests are self-reported choices. They are not match attendance or verified playing ability.</p></div>
+    <div class="analytics-grid">
+      {{ chart_card('matches_by_sport', 'Matches recorded by sport', 'Counts match records by their stored sport, across all dates and statuses.', 'A sport with more recorded matches has hosted more JoyQuest games in the database; it does not guarantee a game is available now.', 'Choose a sport to see real upcoming matches with open spots, or start a new game.', url_for('matches'), 'Find matches by sport', 'bar') }}
+      {{ chart_card('interests_by_sport', 'Resident interests by sport', 'Counts distinct residents who have a sports-interest record for each sport.', 'Shared interests can help residents discover what to try together, but an interest record is not a response to a specific match.', 'Select a sport to check upcoming games or save your own interest.', url_for('sports'), 'Explore sports', 'bar') }}
+      {{ chart_card('skill_levels', 'Recorded skill levels', 'Counts distinct residents by the skill level saved in their sports-interest records.', 'These are resident-provided skill labels, not independent assessments or match results.', 'Add or update the sports and skill levels on your profile.', url_for('sports'), 'Manage sports interests', 'doughnut') }}
+      {{ chart_card('interest_levels', 'Recorded interest levels', 'Counts distinct residents by the interest level saved with their sport interests.', 'Interest levels can help show where residents may be especially keen to organize a game.', 'Explore sports and update the interests you have recorded.', url_for('sports'), 'Explore sports', 'doughnut') }}
+    </div>
+
+    <article class="analytics-upcoming-panel" id="analytics-upcoming-panel">
+      <div class="analytics-section-heading"><span class="eyebrow">FROM INSIGHT TO GAME</span><h3>Upcoming matches with room to join</h3><p>These are real future JoyQuest matches with at least one remaining YES spot. Cancelled, completed, and full matches are left out.</p></div>
+      <div class="analytics-upcoming-explainer">
+        <div><strong>What does this show?</strong><p>Current upcoming matches and their remaining player spots, using the same distinct YES-player count the match flow uses.</p></div>
+        <div><strong>Why does it matter?</strong><p>It gives you a direct path from a sport you like to a game that still has room.</p></div>
+        <div><strong>Key insight</strong><p id="upcoming-insight" aria-live="polite">Loading actual upcoming matches…</p></div>
+      </div>
+      <div class="analytics-upcoming-controls">
+        <label for="upcoming-sport-filter">Show sport</label>
+        <select id="upcoming-sport-filter"><option value="">All sports</option></select>
+        <a class="button button-small button-light" id="organize-sport-link" href="{{ url_for('create_match') }}">Organize a match <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="analytics-upcoming-state" id="upcoming-state" role="status" aria-live="polite">Loading matches…</p>
+      <div class="analytics-upcoming-grid" id="upcoming-match-list"></div>
+      <div class="analytics-upcoming-next"><p><strong>What can I do next?</strong> Open a match to respond through the existing YES / MAYBE / NO workflow. Sign-in and match-capacity rules still apply.</p><a class="button button-small" href="{{ url_for('matches') }}">Find a match <span aria-hidden="true">↗</span></a></div>
+    </article>
+  </section>
+
+  <section class="analytics-tab-panel" id="section-residents" role="tabpanel" aria-labelledby="tab-residents" data-analytics-panel="residents" hidden>
+    <div class="analytics-section-heading"><span class="eyebrow">03 / TOWER & RESIDENT ANALYSIS</span><h2>Understand community reach</h2><p>These charts use resident counts only. Small groups are hidden, and no chart reveals names, flat numbers, or contact details.</p></div>
+    <div class="analytics-grid">
+      {{ chart_card('residents_by_tower', 'Residents by tower', 'Shows resident profile counts for each tower; groups below five are hidden for privacy.', 'Seeing broad coverage can help residents find nearby opportunities without showing any individual household.', 'Look for a match in your tower or browse sports across JoyQuest.', url_for('matches'), 'Find a community match', 'bar') }}
+      {{ chart_card('resident_gender', 'Resident gender distribution', 'Shows recorded gender categories as aggregate counts; categories below five are hidden.', 'A high-level view can help the community consider who is represented while protecting small groups.', 'Discover sports opportunities open to the whole community.', url_for('sports'), 'Explore community sports', 'doughnut') }}
+      {{ chart_card('registration_trend', 'Resident registration by month', 'Counts resident records by their existing Registration_Date month; months with fewer than five profiles are hidden.', 'This shows when records were added, not when someone began playing sports.', 'Browse activities that new and existing residents can join.', url_for('sports'), 'Explore sports', 'line') }}
+      {{ chart_card('resident_age', 'Residents by age group', 'Groups the existing Age field into broad ranges; groups below five are hidden for privacy.', 'Broad age ranges can help organizers think about inclusive activities without exposing an individual resident’s age.', 'Explore the sports and match options available in JoyQuest.', url_for('sports'), 'Explore sports', 'bar') }}
+    </div>
+  </section>
+
+  <section class="analytics-tab-panel" id="section-matches" role="tabpanel" aria-labelledby="tab-matches" data-analytics-panel="matches" hidden>
+    <div class="analytics-section-heading"><span class="eyebrow">04 / MATCH ANALYTICS</span><h2>See how games are forming</h2><p>YES responses are recorded intent or confirmation under JoyQuest’s workflow; they do not verify attendance. The organizer’s YES response is included once through distinct resident counting.</p></div>
+    <div class="analytics-grid">
+      {{ chart_card('monthly_matches', 'Matches by month', 'Counts match records by Match_Date month, including historical statuses and cancellations.', 'Monthly activity helps describe when matches were scheduled; it does not indicate attendance.', 'Find a future match that still has room.', url_for('matches'), 'Find upcoming matches', 'line') }}
+      {{ chart_card('match_status', 'Match-status distribution', 'Counts all match records by the status stored in Match_Status, including Cancelled.', 'Cancelled matches remain visible in history, while the live match list excludes cancelled and completed games.', 'Open the live list for matches that can still receive responses.', url_for('matches'), 'View upcoming matches', 'doughnut') }}
+      {{ chart_card('response_types', 'Match responses by type', 'Counts the stored response rows by response type; it shows expressed responses, not attendance.', 'YES, MAYBE, and NO help organizers understand interest and capacity for their games.', 'Explore matches and use the existing response controls.', url_for('matches'), 'Find a match', 'bar') }}
+      {{ chart_card('yes_per_match', 'Average YES responses per non-cancelled match', 'Averages distinct YES residents per match, excluding cancelled matches; includes completed and active matches.', 'This describes recorded confirmations, not verified players who attended.', 'Find an upcoming match and respond if it suits you.', url_for('matches', available='1'), 'Find matches with open spots', 'bar') }}
+    </div>
+    <div class="analytics-cross-reference"><strong>Matches by sport</strong><p>The sports distribution is shown once in <a href="#section-sports" data-open-analytics-tab="sports">Sports Analytics</a>, where selecting a sport also filters the real upcoming matches below it.</p></div>
+  </section>
+
+  <section class="analytics-tab-panel" id="section-facilities" role="tabpanel" aria-labelledby="tab-facilities" data-analytics-panel="facilities" hidden>
+    <div class="analytics-section-heading"><span class="eyebrow">05 / FACILITY UTILIZATION</span><h2>Understand facility activity</h2><p>Facility names are matched using Bookings.Facility and Facilities.Facility_Name. Cancelled, canceled, and rejected bookings do not count toward utilization; every listed facility remains visible, including zero-booking facilities.</p></div>
+    <div class="analytics-grid">
+      {{ chart_card('facility_utilization', 'Bookings by facility', 'Counts completed and other non-cancelled/non-rejected bookings by facility name.', 'Higher recorded booking activity can show where residents have reserved time, but it does not mean a facility is currently unavailable.', 'Check a date and time in the existing live availability form.', url_for('bookings'), 'Check facility availability', 'bar') }}
+      {{ chart_card('booked_hours', 'Booked hours by facility', 'Adds the stored Duration_Hours for completed and other non-cancelled/non-rejected booking rows.', 'This estimates reserved time from booking records, not actual facility attendance.', 'Choose a real slot using the facility availability checker.', url_for('bookings'), 'Browse facilities', 'bar') }}
+      {{ chart_card('booking_status', 'Booking-status distribution', 'Counts booking rows by their stored Booking_Status, including cancelled records.', 'Status totals distinguish historical cancellations from bookings that count toward utilization.', 'Open your booking page to use the live availability and booking workflow.', url_for('bookings'), 'Open facilities & bookings', 'doughnut') }}
+    </div>
+  </section>
+
+  <section class="analytics-tab-panel" id="section-bookings" role="tabpanel" aria-labelledby="tab-bookings" data-analytics-panel="bookings" hidden>
+    <div class="analytics-section-heading"><span class="eyebrow">06 / BOOKING & RESOURCE INSIGHTS</span><h2>Compare how facilities are used</h2><p>Booking share compares active historical booking counts. Average duration uses stored booking durations. Neither measure reports current availability.</p></div>
+    <div class="analytics-financial-note"><strong>No revenue chart</strong><p>Booking amounts are not used here because the existing Total_Amount values are zero and do not provide a reliable facility tariff or revenue measure.</p></div>
+    <div class="analytics-grid">
+      {{ chart_card('booking_share', 'Share of non-cancelled bookings', 'Shows each facility’s percentage of all completed and other non-cancelled/non-rejected booking records.', 'Share makes relative booking volume easier to compare; it is not a facility occupancy or availability percentage.', 'Check the actual open slots before choosing a time.', url_for('bookings'), 'Check availability', 'doughnut') }}
+      {{ chart_card('average_duration', 'Average booking duration by facility', 'Averages non-cancelled/non-rejected Duration_Hours for each facility; facilities without duration records have no average value.', 'Duration describes the length of reservations, not the number of games that took place.', 'Use the booking page to reserve a suitable open time.', url_for('bookings'), 'Book a facility', 'bar') }}
+      {{ chart_card('monthly_bookings', 'Bookings by month', 'Counts bookings by the existing Booking_Date month and excludes cancelled, canceled, and rejected rows.', 'A monthly pattern can show when facility reservations were recorded; it is not a live availability calendar.', 'Select a date and time in Facilities & Bookings to check a current slot.', url_for('bookings'), 'Open booking page', 'line') }}
+    </div>
+  </section>
+
+  <section class="analytics-tab-panel" id="section-feedback" role="tabpanel" aria-labelledby="tab-feedback" data-analytics-panel="feedback" hidden>
+    <div class="analytics-section-heading"><span class="eyebrow">07 / ENGAGEMENT & FEEDBACK</span><h2>Learn from submitted feedback</h2><p>Feedback belongs to completed-match submissions. Ratings and experience categories describe those records; they do not prove overall satisfaction for every resident.</p></div>
+    <div class="analytics-grid">
+      {{ chart_card('average_rating', 'Average recorded rating', 'Averages non-null Rating values in Feedback on the application’s 1-to-5 scale.', 'The average summarizes submitted ratings only; the number of rated records is shown with the insight.', 'Eligible players can share feedback from their completed matches.', url_for('my_matches'), 'View matches & feedback', 'bar') }}
+      {{ chart_card('feedback_rating_counts', 'Feedback rating distribution', 'Counts stored non-null ratings; categories with fewer than five submissions are hidden.', 'The spread shows whether submitted ratings cluster or vary, while the sample remains limited to residents who submitted feedback.', 'Open your completed matches to submit feedback when eligible.', url_for('my_matches'), 'View completed matches', 'bar') }}
+      {{ chart_card('feedback_experience', 'Feedback by experience category', 'Counts feedback records by their stored Experience category; small categories are hidden for privacy.', 'Experience labels add context to ratings but are not a substitute for the rating scale or a complete satisfaction survey.', 'Share your own experience after an eligible completed match.', url_for('my_matches'), 'Submit eligible feedback', 'doughnut') }}
+      {{ chart_card('feedback_residents', 'Residents with a feedback record', 'Compares residents with at least one feedback record against residents with none recorded.', 'This is submission coverage only; no record does not mean a resident was dissatisfied or eligible to submit.', 'Check your completed matches for an available feedback form.', url_for('my_matches'), 'Check feedback eligibility', 'doughnut') }}
+    </div>
+  </section>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
+{% endblock %}

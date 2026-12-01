@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Resident login — JOYQUEST{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside auth-aside-login"><span class="eyebrow eyebrow-light">YOUR COMMUNITY IS WAITING</span><h1>Pick up<br>where you<br><span>left off.</span></h1><p>Meet up, get moving and make more out of life at JoyQuest.</p><div class="aside-decoration">✳ &nbsp; PLAY LOCAL</div></div>
+  <div class="auth-card"><span class="eyebrow">RESIDENT ACCESS</span><h2>Welcome back</h2><p class="form-intro">Log in with your Resident ID to get in the game.</p>
+    <form method="post" action="{{ url_for('login') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="resident_id">Resident ID</label><input id="resident_id" name="resident_id" type="text" maxlength="10" value="{{ resident_id }}" placeholder="e.g. R0387" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button button-full" type="submit">Log in <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-switch">New to JoyQuest? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

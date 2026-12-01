@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sports — JOYQUEST{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <div class="page-heading page-heading-row"><div><span class="eyebrow">FIND YOUR GAME</span><h1>Sports at JoyQuest</h1><p>Explore the sports your community plays and let others know what you’re into.</p></div>{% if nav_resident_id %}<a class="button button-light" href="{{ url_for('dashboard') }}">Back to dashboard</a>{% endif %}</div>
+  {% if nav_resident_id %}
+    <form method="post" action="{{ url_for('sports') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="sports-interest-grid">
+        {% for sport in sports %}{% set selected = current_interests.get(sport.Sport) %}
+          <article class="sport-interest-card"><label class="sport-interest-toggle"><input type="checkbox" name="interested_{{ sport.Sport_ID }}" {% if selected %}checked{% endif %}><span class="checkbox-custom"></span><span class="interest-sport-icon">{{ loop.cycle('🏏','⚽','🏸','🏀','🏐','🎾','🏓','🏊','🏃','♟️') }}</span><span class="sport-card-name">{{ sport.Sport }}</span></label>
+            <div class="interest-selects"><label for="skill_{{ sport.Sport_ID }}">Skill level</label><select id="skill_{{ sport.Sport_ID }}" name="skill_{{ sport.Sport_ID }}"><option value="">Choose level</option>{% for level in skill_levels %}<option value="{{ level }}" {% if selected and selected.Skill_Level == level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select><label for="interest_{{ sport.Sport_ID }}">Interest</label><select id="interest_{{ sport.Sport_ID }}" name="interest_{{ sport.Sport_ID }}"><option value="">Choose level</option>{% for level in interest_levels %}<option value="{{ level }}" {% if selected and selected.Interest_Level == level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></div>
+          </article>
+        {% else %}<div class="empty-state"><span>◎</span><h3>No sports are listed yet.</h3><p>Sports will appear here when they are available in the JoyQuest database.</p></div>{% endfor %}
+      </div>
+      {% if sports %}<div class="form-actions"><span class="field-hint">Uncheck a sport to remove it from your interests.</span><button type="submit" class="button">Save interests <span>↗</span></button></div>{% endif %}
+    </form>
+  {% else %}
+    <div class="sports-interest-grid public-sports-grid">{% for sport in sports %}<article class="sport-interest-card public-sport-card"><span class="interest-sport-icon">{{ loop.cycle('🏏','⚽','🏸','🏀','🏐','🎾','🏓','🏊','🏃','♟️') }}</span><h2>{{ sport.Sport }}</h2><span class="eyebrow">JOYQUEST SPORT</span></article>{% else %}<div class="empty-state"><h3>Sports will appear here once connected.</h3></div>{% endfor %}</div>
+    <div class="inline-cta"><p>Ready to find players and save your interests?</p><a class="button" href="{{ url_for('login') }}">Resident login ↗</a></div>
+  {% endif %}
+</section>
+{% endblock %}
